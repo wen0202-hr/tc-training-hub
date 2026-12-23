@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中部辦訓機構開課資訊彙整</title>
+  <style>
+    :root {
+      --bg: #f5f3ef;
+      --surface: #fcfbf9;
+      --text: #33312e;
+      --muted: #6e6a63;
+      --border: #e3ded6;
+      --accent: #556b5e;
+      --accent-soft: #e6ece8;
+      --warn-bg: #f6ede6;
+      --warn-text: #8c4f2d;
+      --ok-bg: #e7efe9;
+      --ok-text: #3c5d49;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .status-pill {
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #cddbd1;
+    }
+
+    .status-pill.warning {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: #e4cbb8;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--surface);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .summary-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #efece6;
+      color: #4c4842;
+      font-weight: 600;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8f6f2; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .fee-cell {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .link-btn {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    .error-box {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.84rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>中部辦訓機構開課資訊彙整</h1>
+        <p class="subtitle">鎖定：龍井工安協會（台中職訓龍井教室）、中國生產力中心（職安／消防學院）</p>
+      </div>
+      <div id="statusPill" class="status-pill">資料讀取中...</div>
+    </header>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <section class="controls">
+      <div class="control-group">
+        <label for="orgFilter">辦訓機構</label>
+        <select id="orgFilter">
+          <option value="">全部機構</option>
+          <option value="龍井工安協會">龍井工安協會</option>
+          <option value="中國生產力中心">中國生產力中心</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="catFilter">類別 / 學院</label>
+        <select id="catFilter">
+          <option value="">全部類別</option>
+          <option value="職業安全衛生">職業安全衛生（工安協會）</option>
+          <option value="職業安全衛生學院">職業安全衛生學院（CPC）</option>
+          <option value="消防安全學院">消防安全學院（CPC）</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="keyword">關鍵字搜尋（課名 / 日期 / 地點）</label>
+        <input type="text" id="keyword" placeholder="例如：堆高機、防火、回訓..." />
+      </div>
+    </section>
+
+    <div id="summaryBar" class="summary-bar"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>辦訓機構</th>
+            <th>類別 / 學院</th>
+            <th>課程名稱</th>
+            <th>開課日期</th>
+            <th>上課時間</th>
+            <th>課程費用</th>
+            <th>報名狀態</th>
+            <th>連結</th>
+          </tr>
+        </thead>
+        <tbody id="courseBody">
+          <tr><td colspan="8" class="empty">正在載入最新課表...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allCourses = [];
+
+    async function loadCourses() {
+      const pill = document.getElementById("statusPill");
+      const errorBox = document.getElementById("errorBox");
+
+      try {
+        const res = await fetch("courses.json?t=" + Date.now());
+        if (!res.ok) throw new Error("無法讀取 courses.json");
+        const data = await res.json();
+
+        allCourses = data.courses || [];
+        const updated = data.last_updated || "尚未成功更新";
+
+        if (data.status === "ok") {
+          pill.textContent = `最後更新：${updated}`;
+          pill.className = "status-pill";
+        } else {
+          pill.textContent = `資料可能未同步（最後成功：${updated}）`;
+          pill.className = "status-pill warning";
+          if (data.errors && data.errors.length > 0) {
+            errorBox.style.display = "block";
+            errorBox.textContent = "爬蟲警告：" + data.errors.join(" ｜ ");
+          }
+        }
+        render();
+      } catch (err) {
+        pill.textContent = "讀取失敗";
+        pill.className = "status-pill warning";
+        document.getElementById("courseBody").innerHTML =
+          `<tr><td colspan="8" class="empty">無法載入資料：${err.message}</td></tr>`;
+      }
+    }
+
+    function render() {
+      const org = document.getElementById("orgFilter").value;
+      const cat = document.getElementById("catFilter").value;
+      const kw = document.getElementById("keyword").value.trim().toLowerCase();
+
+      const filtered = allCourses.filter(c => {
+        if (org && c.org !== org) return false;
+        if (cat && c.category !== cat) return false;
+        if (kw) {
+          const hay = `${c.name} ${c.date} ${c.location} ${c.category} ${c.fee}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("summaryBar").textContent = `共顯示 ${filtered.length} 筆課程（總計 ${allCourses.length} 筆）`;
+
+      const tbody = document.getElementById("courseBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty">找不到符合條件的課程。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => `
+        <tr>
+          <td><span class="badge">${c.org || "-"}</span></td>
+          <td>${c.category || "-"}</td>
+          <td>${c.name || "-"}</td>
+          <td>${c.date || "-"}</td>
+          <td>${c.time || "-"}</td>
+          <td class="fee-cell">${c.fee ? (c.fee.startsWith("詳") ? c.fee : "NT$ " + c.fee) : "詳見官網"}</td>
+          <td>${c.status || "-"}</td>
+          <td><a class="link-btn" href="${c.url}" target="_blank" rel="noopener">前往官網</a></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("orgFilter").addEventListener("change", render);
+    document.getElementById("catFilter").addEventListener("change", render);
+    document.getElementById("keyword").addEventListener("input", render);
+
+    loadCourses();
+  </script>
+</body>
+</html>
