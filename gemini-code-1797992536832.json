@@ -1,0 +1,30 @@
+{
+  "last_updated": "2026-12-23 10:00",
+  "last_attempt": "2026-12-23 10:00",
+  "status": "ok",
+  "errors": [],
+  "courses": [
+    {
+      "org": "龍井工安協會",
+      "category": "職業安全衛生",
+      "name": "範例：堆高機操作人員安全衛生教育訓練（初訓）",
+      "date": "2027-01-12 ~ 01-14",
+      "time": "平日 08:30-17:30",
+      "location": "台中職訓龍井教室",
+      "fee": "4,200",
+      "status": "報名中",
+      "url": "https://isha.org.tw/Msite/tech/TTST.aspx"
+    },
+    {
+      "org": "中國生產力中心",
+      "category": "消防安全學院",
+      "name": "範例：防火管理人初訓班（中區）",
+      "date": "2027-01-19 ~ 01-20",
+      "time": "平日 09:00-17:00",
+      "location": "中區服務處(台中)",
+      "fee": "3,600",
+      "status": "開放查詢",
+      "url": "https://tc.cpc.org.tw/"
+    }
+  ]
+}
