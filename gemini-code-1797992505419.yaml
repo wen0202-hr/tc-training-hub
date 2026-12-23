@@ -1,0 +1,36 @@
+name: Auto Update Training Courses
+
+on:
+  schedule:
+    # 每天 UTC 22:00 (台灣時間隔天早上 06:00) 執行
+    - cron: '0 22 * * *'
+  workflow_dispatch: # 允許你在 GitHub 介面手動觸發測試
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 檢出程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安裝必要套件
+        run: pip install requests beautifulsoup4
+
+      - name: 執行爬蟲腳本
+        run: python scraper.py
+
+      - name: 若資料有更新則自動 Commit
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add courses.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "自動更新開課資訊 [skip ci]" && git push)
